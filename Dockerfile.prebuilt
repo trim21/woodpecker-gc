@@ -1,13 +1,9 @@
 # Image assembled from a binary compiled on the CI runner. The Go build cache
 # from setup-go is reused there, so this build only produces the runtime layer
 # instead of re-downloading modules and recompiling inside the image.
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
-
-RUN apk add --no-cache ca-certificates \
-    && adduser -D -u 10001 app
+FROM gcr.io/distroless/static-debian13@sha256:58133991db06659feaabe0f4e97a35cebf15ef4ea08f8a4c6d2ee5f75e4aa6a0
 
 ARG TARGETARCH
 COPY dist/linux-${TARGETARCH}/woodpecker-gc /usr/local/bin/woodpecker-gc
 
-USER app
-ENTRYPOINT ["woodpecker-gc"]
+ENTRYPOINT ["/usr/local/bin/woodpecker-gc"]

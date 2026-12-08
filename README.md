@@ -49,16 +49,19 @@ Images are published by GitHub Actions on every push to `master`:
 `ghcr.io/trim21/woodpecker-gc:master`.
 
 The daemon must reach the same Docker daemon as the Woodpecker agents — that is where the workspace
-volumes and images live — so mount the socket and give the container the socket's group:
+volumes and images live — so mount the socket. Like the agent, it runs as root, because the socket is
+`root:docker 0660` on the hosts:
 
 ```sh
 docker run -d --name woodpecker-gc --restart unless-stopped \
-  --group-add "$(stat -c %g /var/run/docker.sock)" \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -e WOODPECKER_SERVER=https://ci.example.com \
   -e WOODPECKER_TOKEN=... \
   ghcr.io/trim21/woodpecker-gc:master
 ```
+
+To run it unprivileged instead, add `--group-add "$(stat -c %g /var/run/docker.sock)"` and
+`--user 65532` (the `nonroot` user of the distroless base image).
 
 Running it outside Docker works too (the binary is statically linked); point it at the daemon with
 `DOCKER_HOST` if the socket is not at the default location.
