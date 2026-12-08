@@ -18,10 +18,23 @@ func (c *Cleaner) purgePipelines(ctx context.Context, now time.Time) error {
 	if err != nil {
 		return fmt.Errorf("list repos: %w", err)
 	}
-	c.log.Info().Int("repos", len(repos)).Msg("listed repos to purge")
+	// /api/user/repos?all=true 会把 forge 上存在、但没在 woodpecker 启用的仓库也列出来，
+	// 这些条目没有 DB id（JSON 里省略，解出来是 0），也没有 pipeline
+	var registered, unregistered int
+	for _, repo := range repos {
+		if repo.ID == 0 {
+			unregistered++
+			continue
+		}
+		registered++
+	}
+	c.log.Info().Int("repos", registered).Int("unregistered", unregistered).Msg("listed repos to purge")
 
 	var errs []error
 	for _, repo := range repos {
+		if repo.ID == 0 {
+			continue
+		}
 		if err := ctx.Err(); err != nil {
 			errs = append(errs, err)
 			break
