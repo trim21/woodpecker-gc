@@ -1,7 +1,7 @@
 # Image assembled from a binary compiled on the CI runner. The Go build cache
 # from setup-go is reused there, so this build only produces the runtime layer
 # instead of re-downloading modules and recompiling inside the image.
-FROM gcr.io/distroless/static-debian13@sha256:58133991db06659feaabe0f4e97a35cebf15ef4ea08f8a4c6d2ee5f75e4aa6a0
+FROM gcr.io/distroless/static-debian13@sha256:4c2cd1dee442c9a99924a378c7c126fac8fef14771579ef567c3f2bdd7a5122a
 
 ARG TARGETARCH
 COPY dist/linux-${TARGETARCH}/woodpecker-gc /usr/local/bin/woodpecker-gc
